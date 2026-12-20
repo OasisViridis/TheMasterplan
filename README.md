@@ -1,5 +1,7 @@
 # TheMasterplan
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+
 > Context-minimal AI-assisted delivery governance for GitHub and Jujutsu.
 
 TheMasterplan 是一个面向代码仓库的轻量交付治理协议：让**多人按任务协作**，
@@ -196,4 +198,4 @@ TheMasterplan 不试图成为：
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE).
