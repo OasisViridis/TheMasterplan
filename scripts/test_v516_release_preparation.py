@@ -1,11 +1,11 @@
-"""Version identity and truthful pre-publication contracts for v5.1.5."""
+"""Version identity and truthful pre-publication contracts for v5.1.6."""
 import json
 from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "v5.1.5"
-PREVIOUS = "v5.1.4"
+VERSION = "v5.1.6"
+PREVIOUS = "v5.1.5"
 
 
 class ReleasePreparationTests(unittest.TestCase):
@@ -37,11 +37,11 @@ class ReleasePreparationTests(unittest.TestCase):
         for required in (VERSION, "发布状态", PREVIOUS, "停止", "v1", "未验证", "受管", "采纳项目"):
             self.assertIn(required, notes)
         self.assertIn(
-            "https://github.com/OasisViridis/TheMasterplan/pull/124",
+            "https://github.com/OasisViridis/TheMasterplan/pull/127",
             notes,
         )
         self.assertIn(
-            "https://github.com/OasisViridis/TheMasterplan/pull/125",
+            "https://github.com/OasisViridis/TheMasterplan/commit/a536329d8250835292345b3312056bb2ec579f1f",
             notes,
         )
 
