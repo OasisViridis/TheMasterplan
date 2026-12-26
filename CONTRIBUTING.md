@@ -1,10 +1,10 @@
 # Contributing to TheMasterplan
 
-仅在修改工作流本身时维护本仓库。开始前读取 [AGENTS.md](AGENTS.md)，并在以下三条任务路径中选择一条。
+仅在修改工作流本身时维护本仓库。开始前读取 [AGENTS.md](AGENTS.md)；日常 GitHub 交付（含子代理开发、PR 后自动独立审阅、push 与 PR 更新免逐次确认）直接按 [core/workflow.md](core/workflow.md) 和 `AGENTS.md` 执行。下方 jj 命令只在本地使用 Jujutsu 时参考；需要建 Issue 或走快速通道时，从以下三条任务路径中选择一条，小任务用当前会话的明确人类授权即可，不必先建 Issue。
 
 ## 团队协作
 
-按 [Core Workflow](core/workflow.md) §1.1–1.4 记录角色、认领、依赖和交接。不同成员可
+按 [Core Workflow](core/workflow.md) §1.1–1.3 记录角色、认领、依赖和交接。不同成员可
 各自实现并提交自己的子任务，不把仓库所有任务串行锁在一个人的会话中。
 以下 jj 命令描述一个交付单元；Git-only 成员使用独立任务分支与隔离 worktree，
 不为参与协作强制转换 VCS。同文件不同部分可并行，共享接口/类型/逻辑先确定归属。
@@ -145,7 +145,7 @@ Pull Request 应说明关联 Issue 或明确授权、实现结果、变更内容
 
 微小修复快速通道（见上文）不创建 Pull Request：会话内明确授权后，将任务 change 压缩为单一 commit 直接推入 `main` 并一次性汇报；判定存疑或仓库分支保护不允许直接推送时回退本 PR 流程。
 
-同一 bookmark 再次 push 会更新现有 Pull Request。首次 push 后，change 已属于已发布历史；任何 restack 或内容更新都必须先取得明确人类授权，然后重新运行完整验证、阅读完整 diff，并再次 push 同一 bookmark。
+同一 bookmark 再次 push 会更新现有 Pull Request。首次 push 后 change 进入 PR 迭代，但任务分支/bookmark 仍是本任务的短期引用，不属于已发布历史：修 review 意见或同步 main 后重新运行验证、阅读 diff，直接再次推送同一任务分支/bookmark 更新 PR（Git 非快进用 git push --force-with-lease），无需逐次请求人类授权。
 
 ## 基线前进与 Pull Request 更新
 
@@ -158,7 +158,7 @@ jj log -r 'main | main@origin | @ | <task-bookmark>' -n 10
 jj rebase -s @ -o main
 ```
 
-任务已经 push 时，先停止并取得重写已发布历史的明确人类授权，再执行同样的 fetch 与 rebase。rebase 后如果 `jj status` 报告文件冲突，不得验证或 push；先解决文件并运行：
+任务已经 push 后，为同步 main 或处理 review 意见执行 fetch 与 rebase 属于正常 PR 迭代，直接做并重新跑验证；推送时更新本任务远端分支（Git 用 --force-with-lease）即可，无需重新取得授权。rebase 后如果 `jj status` 报告文件冲突，不得验证或 push；先解决文件并运行：
 
 ```bash
 jj resolve --list
@@ -182,7 +182,7 @@ jj bookmark list --all-remotes main <task-bookmark>
 - `main@origin` 冲突：再运行一次 `jj git fetch --remote origin`。冲突仍存在时停止，记录输出并请求人类判断；不得手工猜测远端目标。
 - 本地 `main` 与 `main@origin` 分叉或 `main` 冲突：不得 push `main`，也不得擅自移动 bookmark。保留 `jj status`、`jj bookmark list --conflicted main` 和相关 `jj log` 输出，等待人类选择正确目标。
 - 任务 bookmark 冲突：停止 push。由人类确认应保留的提交后，才可以使用 `jj bookmark move <task-bookmark> --to <chosen-revision> --allow-backwards`。
-- push 被拒绝：不得强推。运行 `jj git fetch --remote origin`，重新检查远端 bookmark、冲突与基线；如果修复会重写已发布 change，先取得明确人类授权。
+- push 被拒绝：不得强推。运行 `jj git fetch --remote origin`，重新检查远端 bookmark、冲突与基线；如果只是重放本任务分支/bookmark 的提交，验证后用安全 lease 推送更新本任务远端引用；若涉及共享分支、main 或他人提交，停止并请人类判断。
 - rebase 产生文件冲突：Jujutsu 会把冲突记录在 change 中。解决并确认 `jj resolve --list` 不再列出冲突之前，不得把 change 视为可验证或可发布。
 
 ## 人工 Squash Merge 后清理

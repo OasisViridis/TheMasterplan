@@ -92,11 +92,13 @@ class ContextMinimalContractTests(unittest.TestCase):
         self.assertNotIn("## 加载顺序", body)
         self.assertNotIn("adapters/generic.md", body)
 
-    def test_skill_is_minimal_router(self) -> None:
+    def test_skill_is_lightweight_workflow_entry(self) -> None:
         body = SKILL.read_text(encoding="utf-8")
         nonempty = [line for line in body.splitlines() if line.strip()]
-        self.assertLessEqual(len(nonempty), 35)
-        self.assertIn("Context Router", body)
+        self.assertLessEqual(len(nonempty), 65)
+        self.assertIn("core/workflow.md", body)
+        self.assertIn("gh pr create", body)
+        self.assertIn("子代理", body)
         self.assertNotIn("check-update", body)
         self.assertNotIn("## Result", body)
         self.assertNotIn("Agent self-review", body)
@@ -127,10 +129,11 @@ class ContextMinimalContractTests(unittest.TestCase):
         self.assertIn("按改动风险", workflow)
         self.assertIn("相关测试不能代替", workflow)
         self.assertIn("未知验证入口不等于安全", workflow)
-        for surface in (SKILL, OPENCODE_SKILL, MANAGED_BLOCK):
+        for surface in (OPENCODE_SKILL, MANAGED_BLOCK):
             body = surface.read_text(encoding="utf-8")
             self.assertIn("per-step approval", body)
             self.assertIn("unknown checks", body)
+        self.assertIn("说人话", SKILL.read_text(encoding="utf-8"))
         for profile in ("git", "jj"):
             installed = self._fresh_adopt_texts(profile)["agents"]
             self.assertIn("All four conditions are required", installed)
@@ -194,9 +197,10 @@ class ContextMinimalContractTests(unittest.TestCase):
                 self.assertNotIn("profiles/git.md", profile_body)
             self.assertNotIn("docs/release-channels.md", profile_body)
             installed_workflow = (project / "core/workflow.md").read_text(encoding="utf-8")
-            self.assertIn("### 1.1 团队角色", installed_workflow)
-            self.assertIn("### 1.4 任务释放与责任交接", installed_workflow)
-            self.assertIn("各执行者维护自己的任务 ref", installed_workflow)
+            self.assertIn("### 1.1 团队与子代理角色", installed_workflow)
+            self.assertIn("交接", installed_workflow)
+            self.assertIn("子代理", installed_workflow)
+            self.assertIn("core/skill-collaboration.md", installed_workflow)
             state = json.loads((project / ".themasterplan/state.json").read_text(encoding="utf-8"))
             self.assertNotIn("coordinator", state)
             self.assertNotIn("handoff", state)

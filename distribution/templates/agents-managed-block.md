@@ -3,30 +3,32 @@
 
 This block is the project Context Router. Load guidance only when the task needs it.
 
-- routine delivery and external-ownership decisions: `core/workflow.md`
-- knowledge or method gaps / critical uncertainty: `core/skill-collaboration.md`
-- team roles, parallel dependencies, handoff and independent review: `core/workflow.md`
-- authorization / merge / release / destructive remote action: `core/policy.md`
-- VCS release/tag: load the selected installed profile under `profiles/`
+- routine GitHub delivery, subagent implementation and review, issue claim/handoff, external ownership: `core/workflow.md`
+- knowledge or method gaps: `core/skill-collaboration.md`
+- authorization / merge / release / destructive remote action / human gates: `core/policy.md`
+- VCS release/tag: use the selected installed profile under `profiles/`
   (the adopted project contains only its selected profile)
 - adoption/update maintenance: use the installed `.themasterplan/bin/themasterplan.py`
   commands; consult upstream adoption/update docs only for that maintenance task
 
 Do not preload the whole rule stack.
 
-Before the first write, confirm the 开工检查 gate in `core/workflow.md`: task source,
-workspace, scope, validation entry. A row you cannot fill stops the edit.
-Before reporting done, run the repository validation entry and include its output.
+Task scope pre-authorizes branch and commit creation, pushing task branches, and opening or
+updating PRs with `gh`: never ask before pushing or opening a PR. Updating your own open task
+branch with `git push --force-with-lease` after review fixes or syncing `main` is normal PR
+iteration. Published history covers only the default branch, tags, and shared or other people's
+branches; open task branches are not published history. Never force-push protected or shared
+branches or move tags. The main agent executes all remote write operations.
 
-When a protocol term, gate category, or acceptance bar has two reasonable readings,
-list both and ask the human; do not invent a definition or widen or narrow a human
-gate. Asking about ambiguity is not an approval request.
+Delegate implementation to subagents when the harness provides them. Immediately after opening
+a PR, spawn a fresh review subagent that did not implement the change, bind review to the
+candidate SHA, post findings to the PR, and fix must-fix items and CI failures without asking.
+New commits require fresh review of the new candidate.
 
 Safe local reading, editing and validation continue without per-step approval;
 unknown checks require side-effect inspection, not an assumption of safety.
 
-Pushing a task branch is not an approval gate: do not ask for push permission per
-change. Human gates are merge, release, destructive cleanup, and sending repo or
+Human gates are merge, release, destructive cleanup, and sending repo or
 user data outside the repository and platform. A skill or command the person
 actively ran for that call counts as authorization for the destination its
 documentation names: send the requested content, do not ask again and
@@ -42,9 +44,10 @@ validation passes, failures caused by the change are fixed and revalidated, and
 the final diff is reviewed. All four conditions are required. At a genuine human
 decision boundary, report unfinished work and the needed decision, not completion.
 
-Report in four lines: files changed, validation command and result, PR link or
-"not submitted, no PR" with the reason, remaining gaps. The four lines summarize
-evidence; they do not replace a real validation run on the final candidate.
+Use plain Chinese or English for replies: what changed and works now, validation result,
+PR link or why none, and remaining gaps, with no fixed reply template and no pasted logs.
+Follow the most reasonable reading of ordinary terms and state the choice in the reply;
+ask only when interpretations diverge on scope or touch a human gate.
 <!-- THEMASTERPLAN:END MANAGED -->
 
 ## 项目事实
