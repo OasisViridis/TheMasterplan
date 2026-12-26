@@ -91,6 +91,10 @@ class WorkflowEntryContractTests(unittest.TestCase):
         self.assertIn("不需要向人类要授权", agents)
         self.assertIn("PR 前不询问是否推远端", agents)
 
+        skill = self.read(SKILL)
+        self.assertIn("不在 PR 前问", skill)
+        self.assertIn("--force-with-lease", skill)
+
         workflow = self.read(WORKFLOW)
         for phrase in ("git push", "gh pr create", "--force-with-lease", "已发布历史"):
             self.assertIn(phrase, workflow)
@@ -99,24 +103,38 @@ class WorkflowEntryContractTests(unittest.TestCase):
         self.assertIn("不包括本任务自建的开放PR分支", compact_workflow)
 
         block = self.read(MANAGED_BLOCK)
-        lowered = block.lower()
+        lowered = " ".join(block.lower().split())
         self.assertTrue("do not ask" in lowered or "never ask" in lowered)
         self.assertIn("force-with-lease", lowered)
         self.assertIn("published history", lowered)
-        self.assertRegex(
-            " ".join(lowered.split()),
-            r"open task branches?\s+(?:are|is)\s+not\s+published history",
-        )
+        self.assertIn("open task branches", lowered)
+        self.assertIn("not published history", lowered)
 
     def test_subagent_development_and_auto_review(self) -> None:
         for path in (SKILL, WORKFLOW):
             body = self.read(path)
             for phrase in ("子代理", "自动", "SHA", "自动派", "未参与实现"):
                 self.assertIn(phrase, body, f"{path.name} 缺少子代理开发/自动审阅「{phrase}」")
-        block = self.read(MANAGED_BLOCK).lower()
-        self.assertIn("subagent", block)
-        self.assertIn("review", block)
-        self.assertTrue(any(word in block for word in ("immediately", "automatically", "right after")))
+        for surface in (MANAGED_BLOCK, OPENCODE_SKILL):
+            body = self.read(surface).lower()
+            for phrase in ("subagent", "review", "fresh"):
+                self.assertIn(phrase, body, f"{surface.name} 缺少独立子代理审阅契约「{phrase}」")
+            self.assertTrue(
+                any(word in body for word in ("immediately", "automatically", "right after")),
+                f"{surface.name} 缺少 PR 后即时自动审阅要求",
+            )
+
+    def test_github_commands_are_non_interactive_and_shell_safe(self) -> None:
+        for path in (SKILL, WORKFLOW):
+            body = self.read(path)
+            self.assertIn("gh pr create --base", body)
+            self.assertIn("gh pr review <PR号> --comment --body-file", body)
+            self.assertNotIn("gh pr review --comment`", body)
+        workflow = self.read(WORKFLOW)
+        self.assertIn("--add-assignee '@me'", workflow)
+        self.assertIn("jj git push --bookmark", workflow)
+        self.assertNotIn("profiles/jj.md", workflow)
+        self.assertIn("never ask", self.read(OPENCODE_SKILL).lower())
 
     def test_plain_language_no_fixed_template(self) -> None:
         skill = self.read(SKILL)

@@ -223,7 +223,7 @@ class ContextMinimalContractTests(unittest.TestCase):
             self.assertNotIn("profiles/jj.md", body)
 
     def test_adopted_docs_resolve_completion_contract_and_shipped_profile(self) -> None:
-        """Referenced surfaces must exist in the installed tree, not upstream."""
+        """Completion contract and profile pointer stay consistent in installed tree."""
         for profile in ("git", "jj"):
             texts = self._fresh_adopt_texts(profile)
             self.assertIn("Completion Contract", texts["workflow"])

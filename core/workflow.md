@@ -42,7 +42,7 @@ TheMasterplan: ABSTAINED — external delivery workflow owns this task.
 - 开发子代理在指定 worktree/分支实现并自测，不自行 push、开 PR 或 merge，也不做其他远端交付写操作。
 - 独立审阅子代理必须是未参与实现的全新子代理会话；主代理自审或参与写代码的子代理都不算独立技术审阅。
 
-填写 PR `Collaboration` 节时如实写实现者与审阅者的稳定标识（实现 Agent 的会话标识也要列入），字段格式以模板为准。
+填写 PR `Collaboration` 节时如实写实现者与审阅者的稳定标识（实现 Agent 的会话标识也要列入）；仓库提供模板时字段格式以模板为准。
 技术审阅与人类 PR 批准分离，Agent 审阅不能替代人类批准，也不绕过 required reviews、CI、CODEOWNERS 或受保护分支要求。
 
 跨会话释放或换人时做交接：原负责人先停止本侧写入并确认相关作业已停，在 Issue/PR 留一条交接记录（任务单元、
@@ -65,7 +65,7 @@ TheMasterplan: ABSTAINED — external delivery workflow owns this task.
 
 `ready-for-agent` 只表准备程度，不等于执行授权、无人认领或依赖已满足。GitHub 项目里认领执行 Issue 前，确认它未关闭、处于 `ready-for-agent`、没有 Assignee 且前置依赖满足（会话里直接指派给你的任务无需重复认领仪式）。
 
-用 `gh issue edit <n> --add-assignee @me` 指派后，运行 `gh issue view <n> --json assignees` 复核唯一 Assignee 再开工。
+用 `gh issue edit <n> --add-assignee '@me'` 指派（单引号防止 PowerShell 把 `@me` 当变量展开），再运行 `gh issue view <n> --json assignees` 复核唯一 Assignee 后开工。
 GitHub Assignees 不是独占锁：出现多位 Assignee 时，各方先暂停该 Issue 写入并保留本地修改，按可核验的先认领记录保留或退出，
 无法判定或有争议时交协调人裁定；恢复唯一 Assignee 并核对作业状态后继续。
 
@@ -95,23 +95,23 @@ GitHub Assignees 不是独占锁：出现多位 Assignee 时，各方先暂停�
 
 ## 4. Pull Request 交付
 
-机械契约归 `.github/pull_request_template.md` 与 `scripts/validate_pr_body.py`，Skill 与规则文件不复制字段清单；
-PR 正文的 `Result` 用通俗中文写简报。默认创建 ready（非 Draft）PR，除非用户明确要草稿。
+仓库提供 `.github/pull_request_template.md` 时，机械契约归模板与仓库校验器（如 `scripts/validate_pr_body.py`），Skill 与规则文件不复制字段清单；
+PR 正文的 `Result` 用通俗中文写简报。最小采用仓库未装模板时，参考上游同版本模板准备正文，或按 CI 正文校验报错补齐字段。默认创建 ready（非 Draft）PR，除非用户明确要草稿。
 
-推送与开 PR 无需确认：任务范围内权威验证通过、读完最终 diff 后，直接 `git push -u origin <分支>` 与 `gh pr create`，不询问“是否推到远端”“是否创建 PR”，推送过程中也不逐次确认。
+推送与开 PR 无需确认：任务范围内权威验证通过、读完最终 diff 后，Git 分支直接 `git push -u origin <分支>`，并用非交互命令 `gh pr create --base <默认分支> --title "<标题>" --body-file <正文文件>` 开 PR（更新正文用 `gh pr edit <PR号> --body-file <文件>`），不询问“是否推到远端”“是否创建 PR”，也不因缺参数卡在 CLI 交互提问上。
 
-任务分支迭代：修 review 意见、合并或 rebase `origin/main` 后更新同一任务分支不需要重新授权。已发布历史只指 `main` 等受保护分支、已发布 Tag、共享或他人分支，不包括本任务自建的开放 PR 分支；
+Git 任务分支迭代：修 review 意见、合并或 rebase `origin/main` 后更新同一任务分支不需要重新授权。已发布历史只指 `main` 等受保护分支、已发布 Tag、共享或他人分支，不包括本任务自建的开放 PR 分支；
 非快进更新对自己的任务分支用 `git push --force-with-lease`（禁裸 `--force`）。lease 被拒或发现远端任务分支有他人新提交时停下核对，不覆盖他人提交。
 
 自动独立审阅：PR 创建或候选更新后，主代理立即自动派全新的、未参与实现的审阅子代理，不等人类要求。给它 PR 号、仓库路径、候选完整 commit SHA 和任务目标；
-它绑定当前候选 SHA，只读审 `origin/main...<SHA>` diff 和代码并按需跑验证，意见只用 §6 的三类。主代理用 `gh pr review --comment` 或 `gh pr comment` 把结论发到 PR，远端写操作统一由主代理做。
-候选 SHA 变化后旧审阅不沿用，对新候选重新审阅（可复核增量并核对整体风险）；blocking review 意见未解决时不报告可合并，不自行 dismiss 他人意见（`core/policy.md` §2.2 已审核并完成核验的派生转换按其规则处理）。
+它绑定当前候选 SHA，只读审 `origin/main...<SHA>` diff 和代码并按需跑验证，意见只用 §6 的三类。主代理把结论写入临时文件后用 `gh pr review <PR号> --comment --body-file <文件>` 或 `gh pr comment <PR号> --body-file <文件>` 发到 PR（带正文参数，不触发交互），远端写操作统一由主代理做。
+候选 SHA 变化后旧审阅不沿用，重新派未参与实现的审阅子代理审当前候选（可重点复核增量并核对整体风险）；blocking review 意见未解决时不报告可合并，不自行 dismiss 他人意见（`core/policy.md` §2.2 已审核并完成核验的派生转换按其规则处理）。
 
 CI 与批准：用 `gh pr checks` 跟踪 CI，本次改动导致的失败修复后重跑验证并 push。CI 绿、当前候选独立技术审阅通过、项目 required reviews / CODEOWNERS 与人类 PR 批准满足后，交有权人类决定 Squash Merge。
 批准按平台真实 review 记录核验批准人、状态与 commit，不把 PR 正文或 Agent 报告当批准；候选变化后重新核验。合并、发布、部署不随 PR 自动执行；合并后的 Agent 自建任务分支清理按 `core/policy.md` §7.1 条件执行。
 
-Jujutsu 项目：仅当项目所选 profile 为 Jujutsu（`profiles/` 下安装的是 jj profile）时，change/bookmark 日常命令按该 profile 执行，`skills/themasterplan/references/jj-lifecycle.md` 若仓库提供则参考；
-主流程仍以 GitHub Issue/PR/CI 交付，更新本任务 bookmark 同样不需逐次授权。
+Jujutsu（jj）仓库：仅当项目所选 profile 为 Jujutsu（`profiles/` 下安装的是 jj profile）时，日常开发用 `jj new main` 新建 change 并维护任务 bookmark（首次 `jj bookmark create <名字> -r @`，推送前用 `jj status` 确认 bookmark 跟随当前 change），检查用 `jj diff`，验证后用 `jj git push --bookmark <名字> --remote origin` 推送并用 `gh` 开 PR；更新 bookmark 按 jj 自身推送与冲突规则处理，推送前同样不逐次问人。
+`profiles/` 下所选 profile 只在发布/Tag 时读取；`skills/themasterplan/references/jj-lifecycle.md` 或 `CONTRIBUTING.md` 仅在仓库提供时作补充参考，不是最小安装树的必读依赖。
 
 ## 5. 真正的停止边界
 

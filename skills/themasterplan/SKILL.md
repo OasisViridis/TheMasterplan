@@ -31,14 +31,14 @@ push 前仍跑完 `AGENTS.md` 的权威验证入口并读完最终 diff。
    默认单人/子代理模式，只有任务本身需要多人协同时才标团队模式。在独立任务分支或 worktree 开工，先 `git status` 确认不覆盖来源不明的改动。模式与角色细节看 `core/workflow.md`。
 2. 子代理开发：派开发子代理在指定 worktree/分支写代码与测试，简报给清目标、文件边界、验证命令和完成标准；互不重叠的任务才并行，各自隔离 worktree。
    开发子代理不自行 push、开 PR 或 merge；主代理检查它的 diff 和测试结果，确认范围与质量合格后再交付。
-3. 验证与开 PR：跑权威验证入口并通读完整 diff 后，直接 push 分支并 `gh pr create`（默认 ready 非 Draft，除非用户要草稿）。
-   正文按仓库 `.github/pull_request_template.md` 填，`Result` 用通俗中文写人话，不在这里复制字段清单。
+3. 验证与开 PR：跑权威验证入口并通读完整 diff 后，直接推送任务分支（Git 用 `git push -u origin <分支>`），并用 `gh pr create --base <默认分支> --title "<标题>" --body-file <正文文件>` 开 ready PR（默认非 Draft，除非用户要草稿；带齐参数不触发 CLI 交互提问）。
+   仓库有 `.github/pull_request_template.md` 就按模板填，`Result` 用通俗中文写人话；最小采用没装模板时参考上游同版本模板准备正文，CI 正文校验报错就按报错项补齐，不卡在找模板上。
 4. PR 后自动审阅：`gh pr create` 成功后立刻自动派一个全新的、未参与实现的审阅子代理（主代理自己审不算独立审阅）。
    给它 PR 号、仓库路径、候选完整 commit SHA 和任务目标；它只读审 `origin/main...<SHA>` diff 和代码、按需跑验证，
    返回 `合并前必须修复` / `建议本次修复` / `可以后续处理` 三类意见（每条写位置、影响、修法）。
-   主代理用 `gh pr review --comment` 或 `gh pr comment` 把审阅结论发到 PR，远端写操作统一由主代理做。
+   主代理把审阅结论写到临时文件，用 `gh pr review <PR号> --comment --body-file <文件>` 或 `gh pr comment <PR号> --body-file <文件>` 发到 PR（带正文参数，不触发交互），远端写操作统一由主代理做。
 5. 修到绿并交接：有「合并前必须修复」或 `gh pr checks` 显示因本次改动导致的 CI 失败，就派子代理修复、重跑验证、直接 push 更新 PR，不问人。
-   候选 SHA 变化后旧审阅失效，对新 SHA 重新审阅（可派新审阅子代理复核增量并核对整体风险）。
+   候选 SHA 变化后旧审阅失效，重新派未参与实现的审阅子代理审当前新 SHA（可重点核对增量 diff 并复查整体风险）。
    CI 绿、当前 SHA 独立审阅通过、无未解决 blocking 意见后，报告 PR 链接、验证与审阅结论，交人类决定 Squash Merge；Agent 技术审阅不冒充人类批准。
 
 ## 说人话
